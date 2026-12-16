@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Профиль</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot"></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Мой профиль</h1>
+
+        <!-- Содержимое рисует auth.js: профиль и свои заявки -->
+        <div id="profile-root">
+            <section class="profile-card">
+                <h2>Учетная запись</h2>
+                <dl class="profile-details">
+                    <dt>Логин</dt>
+                    <dd id="profile-username">…</dd>
+                    <dt>Email</dt>
+                    <dd id="profile-email">…</dd>
+                    <dt>Дата регистрации</dt>
+                    <dd id="profile-created">…</dd>
+                </dl>
+            </section>
+
+            <section class="profile-orders">
+                <h2>Мои заявки</h2>
+                <div id="orders-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+</body>
+</html>

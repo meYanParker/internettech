@@ -1,0 +1,23 @@
+# Всё, что не должно попадать в контекст сборки Docker.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# База и секреты
+*.db
+*.sqlite3
+.env
+
+# Системный и редакторский мусор
+.DS_Store
+.git/
+.idea/
+.vscode/
+
+# Документация и служебные файлы
+*.md
+Manual.txt
+docker-compose.yml
+Dockerfile
+.dockerignore

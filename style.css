@@ -1,0 +1,705 @@
+/* ================= СБРОС ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a1a1a; /* Темный фон */
+    color: #e0e0e0;
+    line-height: 1.6;
+}
+
+/* ================= ШАПКА (Flexbox) ================= */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #111;
+    padding: 15px 30px;
+    border-bottom: 2px solid #e63946; /* Красная полоса */
+    position: sticky;
+    top: 0;
+    z-index: 100; /* шапка всегда выше карточек */
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #e63946;
+    text-transform: uppercase;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: #e0e0e0;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: #e63946;
+}
+
+/* ================= ОСНОВНОЙ КОНТЕНТ ================= */
+main {
+    padding: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+h2 {
+    margin: 30px 0 20px 0;
+    color: #e63946;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+}
+
+/* ================= СЕТКА КАРТОЧЕК (Grid) ================= */
+.car-grid {
+    display: grid;
+    /* Автоматически подстраивает колонки под ширину экрана */
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* ================= КАРТОЧКА ================= */
+.car-card {
+    background-color: #222;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative; /* чтобы z-index работал */
+    z-index: 1;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.car-card:hover {
+    transform: translateY(-3px); /* меньше подъём */
+    box-shadow: 0 8px 16px rgba(230, 57, 70, 0.2);
+    z-index: 2; /* при наведении карточка может быть выше других, но не выше шапки */
+}
+
+.car-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover; /* Картинка не искажается, а обрезается */
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.car-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.price {
+    color: #e63946;
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 15px;
+}/* ================= КНОПКИ ================= */
+.btn {
+    display: inline-flex; /* Идеально центрирует текст внутри кнопки */
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e63946, #c1121f); /* Красивый градиент */
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit; /* Чтобы шрифт кнопки совпадал со шрифтом сайта */
+    padding: 12px 24px;
+    border: none; /* Убирает стандартную уродливую рамку браузера */
+    border-radius: 8px;
+    cursor: pointer; /* Курсор становится ручкой при наведении */
+    text-decoration: none;
+    transition: all 0.3s ease; /* Плавная анимация всех изменений */
+    box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3); /* Мягкая тень */
+}
+
+/* Эффект при наведении */
+.btn:hover {
+    transform: translateY(-2px); /* Кнопка чуть-чуть подпрыгивает */
+    box-shadow: 0 6px 20px rgba(230, 57, 70, 0.5); /* Тень становится ярче */
+    background: linear-gradient(135deg, #c1121f, #e63946); /* Градиент переворачивается */
+}
+
+/* Эффект при клике */
+.btn:active {
+    transform: translateY(1px); /* Кнопка будто вдавливается */
+    box-shadow: 0 2px 10px rgba(230, 57, 70, 0.3);
+}
+
+/* Кнопка-контур (для "Убрать" в сравнении) */
+.btn-outline {
+    background: transparent;
+    border: 2px solid #e63946;
+    color: #e63946;
+    box-shadow: none;
+}
+
+.btn-outline:hover {
+    background: #e63946;
+    color: white;
+    box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+}
+
+/* ================= ПОДВАЛ ================= */
+.site-footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #111;
+    color: #777;
+    margin-top: 50px;
+}
+
+/* ================= АДАПТИВНОСТЬ (для телефонов 360px) ================= */
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    main {
+        padding: 15px;
+    }
+}
+/* ================= СТРАНИЦА МАШИНЫ ================= */
+.car-details {
+    display: flex; /* Включаем Флексбокс */
+    gap: 30px; /* Расстояние между картинкой и текстом */
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.car-image {
+    flex: 1; /* Картинка занимает 1 часть свободного места */
+}
+
+.car-info {
+    flex: 1; /* Текст занимает 1 часть свободного места */
+    display: flex;
+    flex-direction: column; /* Элементы внутри текста встают в столбик */
+    justify-content: center; /* Центрируем по вертикали */
+}
+
+.car-image img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* Таблица характеристик */
+.specs-table {
+    width: 100%;
+    border-collapse: collapse; /* Убирает двойные рамки */
+    margin-top: 20px;
+    background: #222;
+}
+
+.specs-table th, .specs-table td {
+    padding: 15px;
+    border-bottom: 1px solid #333;
+    text-align: left;
+}
+
+.specs-table th {
+    color: #e63946;
+    width: 40%;
+}
+
+/* ================= СТРАНИЦА СРАВНЕНИЯ ================= */
+.table-wrapper {
+    overflow-x: auto; /* Если таблица не влезает на телефон, появится горизонтальный скролл */
+    margin-top: 20px;
+}
+
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #222;
+    min-width: 600px; /* Запрещаем таблице сжиматься меньше 600px */
+}
+
+.compare-table th, .compare-table td {
+    padding: 15px;
+    border: 1px solid #333;
+    text-align: center;
+}
+
+.compare-table th {
+    background-color: #111;
+    color: #e63946;
+}
+
+/* ================= КОНТАКТЫ ================= */
+.contacts-layout {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.contact-info, .contact-form {
+    flex: 1;
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.contact-form form {
+    display: flex;
+    flex-direction: column; /* Поля ввода друг под другом */
+    gap: 10px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%; /* на всю ширину родителя */
+    max-width: 400px; /* но не шире 400px */
+    min-width: 200px;
+    max-height: 300px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background: #111;
+    color: white;
+    font-family: inherit;
+    box-sizing: border-box; /* чтобы padding не увеличивал ширину */
+}
+
+.slogan {
+    margin-top: 20px;
+    color: #e63946;
+    font-style: italic;
+    font-weight: bold;
+}
+
+/* ================= АДАПТИВНОСТЬ ДЛЯ НОВЫХ СТРАНИЦ ================= */
+@media (max-width: 768px) {
+    .car-details {
+        flex-direction: column; /* На телефоне картинка встает над текстом */
+    }
+    
+    .contacts-layout {
+        flex-direction: column; /* Форма встает под инфой */
+    }
+}
+
+.catalog-layout {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start; /* чтобы фильтры не растягивались по высоте */
+}
+
+.filters {
+    flex: 0 0 260px; /* фиксированная ширина 260px, блок не растягивается */
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+    position: sticky; /* чтобы фильтры оставались на месте при прокрутке */
+    top: 20px;
+}
+
+.filters form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filters label {
+    font-size: 14px;
+    color: #bbb;
+}
+
+.filters input,
+.filters select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background: #111;
+    color: white;
+    font-family: inherit;
+}
+
+.filters-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.filters-actions .btn {
+    flex: 1;
+    padding: 10px 16px;
+}
+
+.catalog-list {
+    flex: 1; /* занимает всё оставшееся место */
+}
+
+@media (max-width: 500px) {
+    .catalog-layout {
+        flex-direction: column;
+    }
+    .filters {
+        flex: auto;
+        width: 100%;
+        position: static;
+    }
+}
+
+.social-links {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.social-links ul {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+}
+
+.social-links a {
+    color: #e63946;
+    text-decoration: none;
+    font-weight: bold;
+    border: 1px solid #e63946;
+    padding: 8px 16px;
+    border-radius: 5px;
+    transition: background 0.3s, color 0.3s;
+}
+
+.social-links a:hover {
+    background: #e63946;
+    color: white;
+}
+@media (max-width: 600px) {
+    .contact-form input,
+    .contact-form textarea {
+        max-width: 100%;
+    }
+}
+
+/* ================= ПР 2: КАРТОЧКИ, ДЕЙСТВИЯ ================= */
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: auto;
+}
+
+.card-actions .btn {
+    flex: 1 1 auto;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.car-meta {
+    color: #9a9a9a;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.price-usd {
+    color: #8fbf7f;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.btn-compare.is-active {
+    background: #e63946;
+    color: #fff;
+}
+
+.catalog-empty {
+    grid-column: 1 / -1;
+    padding: 30px;
+    text-align: center;
+    color: #bbb;
+    background: #222;
+    border-radius: 10px;
+}
+
+.catalog-empty a {
+    color: #e63946;
+}
+
+/* ================= ПР 2: СОРТИРОВКА И СЧЁТЧИК ================= */
+.sort-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sort-bar label {
+    color: #bbb;
+}
+
+.sort-bar select {
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background: #111;
+    color: #fff;
+    font-family: inherit;
+}
+
+.catalog-counter {
+    color: #e0e0e0;
+    font-weight: 600;
+}
+
+/* ================= ПР 2: ФОРМЫ И ОШИБКИ ================= */
+.error {
+    color: #ff6b6b;
+    font-size: 13px;
+    min-height: 18px;
+}
+
+.error:empty {
+    display: none;
+}
+
+.input-invalid {
+    border-color: #ff6b6b;
+    outline: none;
+}
+
+.form-message {
+    margin-top: 12px;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.form-message-success {
+    color: #7fce7f;
+}
+
+.form-message-error {
+    color: #ff6b6b;
+}
+
+/* ================= ПР 2: КУРСЫ ВАЛЮТ ================= */
+.currency-status {
+    margin: 15px 0;
+    font-size: 14px;
+    color: #bbb;
+}
+
+.currency-status:empty {
+    display: none;
+}
+
+.currency-status-loading {
+    color: #d9b34a;
+}
+
+.currency-status-loading::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid #d9b34a;
+    border-top-color: transparent;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: spin 0.8s linear infinite;
+}
+
+.currency-status-success {
+    color: #7fce7f;
+}
+
+.currency-status-error {
+    color: #ff6b6b;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ================= ПР 3: ВХОД, ПРОФИЛЬ, ЗАЯВКИ ================= */
+
+/* Кнопка «Выйти» в шапке выглядит как ссылка меню. */
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.link-button:hover {
+    color: #e63946;
+}
+
+/* Формы входа и регистрации */
+.auth-layout {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.auth-panel {
+    background: #222;
+    padding: 25px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 10px;
+    background: #111;
+    color: #bbb;
+    border: 1px solid #444;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+}
+
+.auth-tab.is-active {
+    background: #e63946;
+    color: #fff;
+    border-color: #e63946;
+}
+
+.auth-panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.auth-panel input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background: #111;
+    color: #fff;
+    font-family: inherit;
+}
+
+.auth-panel label {
+    font-size: 14px;
+    color: #bbb;
+}
+
+.auth-panel .btn {
+    margin-top: 10px;
+}
+
+/* Профиль */
+.profile-card,
+.profile-orders {
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin-top: 10px;
+}
+
+.profile-details dt {
+    color: #e63946;
+    font-weight: 600;
+}
+
+.profile-details dd {
+    color: #e0e0e0;
+}
+
+.orders-table {
+    margin-top: 10px;
+}
+
+.orders-table th {
+    background: #111;
+}
+
+@media (max-width: 600px) {
+    .orders-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+/* Форма заявки на странице автомобиля */
+.order-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.order-form label {
+    font-size: 14px;
+    color: #bbb;
+}
+
+.order-form textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background: #111;
+    color: #fff;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.order-form .btn {
+    align-self: flex-start;
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Контакты</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot" hidden></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Контакты</h1>
+        
+        <div class="contacts-layout">
+            <!-- Информация -->
+            <section class="contact-info">
+                <h2>Наш адрес</h2>
+                <p>г. Москва, ул. Автозаводская, д. 1</p>
+                <p>Телефон: +7 (777) 777-77-77</p>
+                <p>Режим работы: Ежедневно с 10:00 до 20:00</p>
+                <p class="slogan">«Четкий Дром — четкие тачки!»</p>
+            </section>
+
+            <!-- Форма обратной связи -->
+            <section class="contact-form">
+                <h2>Напишите нам</h2>
+                <form id="contact-form" novalidate>
+                    <label for="name">Ваше имя:</label>
+                    <input type="text" id="name" name="name" placeholder="Иван" autocomplete="name">
+                    <span class="error" data-error-for="name"></span>
+
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+7 (999) 000-00-00" autocomplete="tel">
+                    <span class="error" data-error-for="phone"></span>
+
+                    <label for="message">Сообщение:</label>
+                    <textarea id="message" name="message" rows="4" placeholder="Хочу купить Камри..."></textarea>
+                    <span class="error" data-error-for="message"></span>
+
+                    <button type="submit" class="btn">Отправить</button>
+                    <p id="contact-status" class="form-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </div>
+    </main>
+    <section class="social-links">
+    <h2>Мы в соцсетях</h2>
+    <ul>
+        <li><a href="#" aria-label="Telegram">Telegram</a></li>
+        <li><a href="#" aria-label="ВКонтакте">ВКонтакте</a></li>
+        <li><a href="#" aria-label="YouTube">YouTube</a></li>
+    </ul>
+    </section>
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>

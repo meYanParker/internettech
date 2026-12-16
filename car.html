@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Toyota Camry 3.5</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot" hidden></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Содержимое заполняет script.js по id из адресной строки (данные с /api/cars) -->
+        <article class="car-details" id="car-details">
+            <div class="car-image">
+                <img src="images/camry.jpg" alt="Фотография автомобиля">
+            </div>
+            <div class="car-info">
+                <h1 id="car-title">Загрузка…</h1>
+                <p class="price" id="car-price"></p>
+                <p class="price-usd" id="car-price-usd"></p>
+                <p id="car-description"></p>
+                <p id="currency-status" class="currency-status" role="status" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline" data-compare-id="">Добавить к сравнению</button>
+
+                <!-- ПР 3: заявка сохраняется на сервере, доступна только после входа -->
+                <form id="order-form" class="order-form" novalidate>
+                    <input type="hidden" name="carId" value="1">
+                    <label for="order-comment">Комментарий к заявке:</label>
+                    <textarea id="order-comment" name="comment" rows="3" maxlength="500" placeholder="Хочу записаться на тест-драйв в субботу"></textarea>
+                    <button type="submit" class="btn">Оставить заявку</button>
+                    <p id="order-status" class="form-message" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+        </article>
+
+        <!-- Таблица характеристик -->
+        <section class="specs">
+            <h2>Характеристики</h2>
+            <table class="specs-table">
+                <tbody id="car-specs"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>

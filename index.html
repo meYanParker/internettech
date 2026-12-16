@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Главная</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ШАПКА САЙТА (навигация) -->
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot" hidden></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main>
+        <h1>Четкие тачки для настоящих пацанов</h1>
+        <p>Подбор автомобилей по бюджету, году и пробегу. От Лады Семерки до Крузака 200.</p>
+
+        <!-- Внешние данные: курсы валют ЦБ РФ -->
+        <p id="currency-status" class="currency-status" role="status" aria-live="polite"></p>
+
+        <!-- СЕКЦИЯ: Популярное -->
+        <section class="popular">
+            <h2>Популярные модели</h2>
+
+            <!-- Карточки рисует script.js по данным GET /api/cars -->
+            <div class="car-grid" id="popular-cars">
+                <p class="catalog-empty">Загружаем каталог с сервера…</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- низ -->
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром. Все права защищены.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>

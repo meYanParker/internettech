@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Вход и регистрация</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot"></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Личный кабинет</h1>
+        <p>Войдите в аккаунт, чтобы оставлять заявки и видеть их в профиле. Пароли хранятся на сервере в виде хеша.</p>
+
+        <div class="auth-layout">
+            <section class="auth-panel">
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" id="tab-login" class="auth-tab is-active" role="tab">Вход</button>
+                    <button type="button" id="tab-register" class="auth-tab" role="tab">Регистрация</button>
+                </div>
+
+                <!-- Форма входа -->
+                <form id="login-form" novalidate>
+                    <label for="login-username">Логин или email:</label>
+                    <input type="text" id="login-username" name="username" autocomplete="username" placeholder="testuser">
+                    <span class="error" data-error-for="login-username"></span>
+
+                    <label for="login-password">Пароль:</label>
+                    <input type="password" id="login-password" name="password" autocomplete="current-password">
+                    <span class="error" data-error-for="login-password"></span>
+
+                    <button type="submit" class="btn">Войти</button>
+                </form>
+
+                <!-- Форма регистрации -->
+                <form id="register-form" novalidate hidden>
+                    <label for="register-username">Логин:</label>
+                    <input type="text" id="register-username" name="username" autocomplete="username" placeholder="От 3 символов">
+                    <span class="error" data-error-for="register-username"></span>
+
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" name="email" autocomplete="email" placeholder="you@example.com">
+                    <span class="error" data-error-for="register-email"></span>
+
+                    <label for="register-password">Пароль:</label>
+                    <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="Не короче 6 символов">
+                    <span class="error" data-error-for="register-password"></span>
+
+                    <button type="submit" class="btn">Зарегистрироваться</button>
+                </form>
+
+                <p id="auth-status" class="form-message" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+</body>
+</html>

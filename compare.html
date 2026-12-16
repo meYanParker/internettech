@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Четкий Дром - Сравнение</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">Четкий Дром</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="compare.html">Сравнение</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li id="auth-nav-slot" hidden></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Сравнение автомобилей</h1>
+        <p>Выбранные модели сравниваются по ключевым характеристикам. Добавить машину можно кнопкой «В сравнение» в <a href="catalog.html">каталоге</a>.</p>
+
+        <!-- Таблицу строит script.js по id из localStorage и данным /api/cars -->
+        <div id="compare-wrapper">
+            <p class="catalog-empty">Загружаем данные с сервера…</p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Четкий Дром.</p>
+    </footer>
+
+    <script src="data.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>

@@ -178,47 +178,61 @@ h2 {
 
 /* ================= АДАПТИВНОСТЬ (для телефонов 360px) ================= */
 @media (max-width: 600px) {
+    /* Шапка на мобилке — ОДНА строка постоянной высоты: логотип слева, меню
+       справа. Высота НЕ меняется при сворачивании — иначе контент сдвигается,
+       браузер корректирует scrollY (scroll anchoring), обработчик снова читает
+       изменённый scrollY и переключает класс по кругу — именно из-за этого
+       шапка «дёргалась» даже с гистерезисом. Меню прячем/показываем только
+       внутренними свойствами (width/opacity/transform), не влияя на высоту. */
     .site-header {
-        flex-direction: column;
-        gap: 15px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        height: 60px;
+        padding: 0 15px;
         overflow: hidden; /* содержимое не вылезает при сворачивании */
-        transition: padding 0.3s ease, gap 0.3s ease;
-    }
-
-    /* Меню анимируется через max-height/opacity, а не display:none —
-       display не умеет плавно исчезать и даёт резкий скачок высоты шапки. */
-    .site-header nav {
-        overflow: hidden;
-        max-height: 200px;
-        opacity: 1;
-        transition: max-height 0.3s ease, opacity 0.25s ease;
-    }
-
-    /* Шапка сворачивается при прокрутке вниз: остаётся только название.
-       Класс ставит script.js по порогам 80px (свернуть) / 40px (развернуть). */
-    .site-header.site-header--collapsed {
-        padding: 8px 15px;
-        gap: 0;
-    }
-
-    .site-header.site-header--collapsed nav {
-        max-height: 0;
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    .site-header.site-header--collapsed .logo {
-        font-size: 20px;
-        transition: font-size 0.3s ease;
+        transition: padding 0.3s ease;
     }
 
     .logo {
-        transition: font-size 0.3s ease;
+        flex: 0 0 auto;
+        font-size: 20px;
     }
 
+    /* Меню внутри строки: ширина/прозрачность/сдвиг анимируются, высота не участвует. */
+    .site-header nav {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 0;
+        overflow: hidden;
+        opacity: 1;
+        transform: translateX(0);
+        transition: opacity 0.25s ease, transform 0.3s ease;
+    }
+
+    /* Свёрнутое состояние: меню уходит, логотип остаётся. */
+    .site-header.site-header--collapsed nav {
+        opacity: 0;
+        transform: translateX(12px);
+        pointer-events: none;
+    }
+
+    /* Пять ссылок должны уместиться в одну строку на 360px, иначе
+       overflow: hidden обрежет пункты меню. */
     .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+        white-space: nowrap;
     }
 
     main {

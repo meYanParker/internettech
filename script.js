@@ -747,23 +747,29 @@ function initCollapsibleHeader() {
 
         // На десктопе шапка всегда в полном виде.
         if (!MOBILE_QUERY.matches) {
-            isCollapsed = false;
-            header.classList.remove('site-header--collapsed');
+            if (isCollapsed) {
+                isCollapsed = false;
+                header.classList.remove('site-header--collapsed');
+            }
             return;
         }
 
+        // Реальное смещение прокрутки: scrollY не «прыгает» от смены класса,
+        // потому что высота шапки в CSS фиксирована (см. style.css).
         const offset = window.scrollY;
+        let next = isCollapsed;
 
         if (!isCollapsed && offset > COLLAPSE_AFTER) {
-            isCollapsed = true;
+            next = true;
         } else if (isCollapsed && offset < EXPAND_BEFORE) {
-            isCollapsed = false;
-        } else {
-            // Между порогами состояние не меняем — именно это убирает мигание.
-            return;
+            next = false;
         }
 
-        header.classList.toggle('site-header--collapsed', isCollapsed);
+        // Класс трогаем только при реальной смене состояния.
+        if (next !== isCollapsed) {
+            isCollapsed = next;
+            header.classList.toggle('site-header--collapsed', isCollapsed);
+        }
     }
 
     // Тяжёлую работу (чтение scrollY + DOM) делаем не чаще одного кадра.

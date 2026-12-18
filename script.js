@@ -110,6 +110,68 @@ function renderCarCards(container, cars) {
     });
 }
 
+// ----------------------------------------------------------
+// Кнопка «В сравнение» (карточки на главной и в каталоге).
+//
+// Раньше обработчика клика не было вообще: кнопки рисовались с
+// data-compare-id, но нажатие ничего не записывало в localStorage —
+// поэтому на compare.html всегда было «пусто». Навешиваем один
+// делегированный обработчик на document: он работает и для карточек,
+// которые перерисовываются после каждой загрузки/фильтрации.
+// ----------------------------------------------------------
+
+function toggleCompare(id) {
+    const carId = Number(id);
+    if (!Number.isFinite(carId)) {
+        return;
+    }
+
+    const ids = getCompareIds();
+    const index = ids.indexOf(carId);
+
+    if (index === -1) {
+        ids.push(carId);
+    } else {
+        ids.splice(index, 1);
+    }
+
+    saveCompareIds(ids);
+}
+
+function refreshCompareButtons() {
+    document.querySelectorAll('[data-compare-id]').forEach(function (button) {
+        const id = button.dataset.compareId;
+        if (!id) {
+            return;
+        }
+        const active = isInCompare(id);
+
+        if (button.classList.contains('btn-compare')) {
+            // Кнопка в карточке каталога/главной.
+            button.textContent = active ? 'В сравнении' : 'В сравнение';
+        } else {
+            // Кнопка на странице автомобиля.
+            button.textContent = active ? 'Убрать из сравнения' : 'Добавить к сравнению';
+        }
+        button.classList.toggle('is-active', active);
+    });
+}
+
+function initCompareButtons() {
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-compare-id]');
+        if (!button || !button.dataset.compareId) {
+            return;
+        }
+
+        toggleCompare(button.dataset.compareId);
+        refreshCompareButtons();
+
+        // На странице сравнения — сразу обновляем таблицу.
+        renderCompareTable();
+    });
+}
+
 function renderPopularCars() {
     const container = document.getElementById('popular-cars');
     if (!container) {
@@ -359,12 +421,30 @@ function initCarPage() {
     const car = findCarById(getCarIdFromUrl());
 
     if (!car) {
+        // Каталог загрузился, но такого id в нём нет (например, ссылка устарела).
         container.innerHTML = '<p class="catalog-empty">Автомобиль не найден. <a href="catalog.html">Вернуться в каталог</a>.</p>';
         return;
     }
 
     fillCarPage(car);
     syncOrderForm(car);
+}
+
+// Если каталог не загрузился, на странице авто нельзя оставлять вечное
+// «Загрузка…» — иначе кажется, что информации о машине нет.
+function showCarPageError(message) {
+    const container = document.getElementById('car-details');
+    if (!container) {
+        return;
+    }
+    const title = document.getElementById('car-title');
+    if (title) {
+        title.textContent = 'Данные недоступны';
+    }
+    const description = document.getElementById('car-description');
+    if (description) {
+        description.innerHTML = message;
+    }
 }
 
 
@@ -636,10 +716,18 @@ function loadCarsFromServer() {
             initCarPage();
             renderCompareTable();
             syncOrderForm({ id: getCarIdFromUrl() });
+            // Кнопки «В сравнение» только что перерисованы — обновляем подписи.
+            refreshCompareButtons();
         })
         .catch(function (error) {
-            // Сервер недоступен (например, открыли файл напрямую): страница не ломается.
+            // Сервер недоступен (например, открыли файл напрямую или статику на GitHub Pages,
+            // где нет /api): страница не ломается, но и не врёт про «нет информации».
             showCarsError('Не удалось загрузить каталог с сервера. Проверьте, что он запущен по инструкции из README.');
+            showCarPageError(
+                'Не удалось загрузить данные об автомобиле: сервер с каталогом недоступен. ' +
+                'Запустите сервер по инструкции из README или откройте ' +
+                '<a href="catalog.html">каталог</a> через него.'
+            );
             console.warn('Не удалось загрузить каталог:', error.message);
         });
 }
@@ -650,6 +738,7 @@ function loadCarsFromServer() {
 
 document.addEventListener('DOMContentLoaded', function () {
     updateCompareCounter();
+    initCompareButtons();
     initCatalogPage();
     // initCarPage() и renderCompareTable() вызываются только после загрузки каталога
     // (см. loadCarsFromServer), иначе они затирали разметку/показывали «пусто».

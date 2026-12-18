@@ -155,6 +155,46 @@ users ──1:N──> orders ──N:1──> cars
 Важно: файл базы `backend/car_catalog.db` создаётся автоматически при первом запуске
 и в репозиторий не попадает (см. `.gitignore`).
 
+### Где хранятся данные (пользователи, обращения, база)
+
+Всё хранится **на сервере** в одной SQLite-базе. В браузере (`localStorage`) лежат
+только токен входа и список сравнения — сами обращения там не хранятся.
+
+| Что | Где физически | Как посмотреть |
+|---|---|---|
+| База данных (все таблицы) | файл SQLite по пути из `CAR_CATALOG_DB` | см. ниже |
+| Пользователи (`users`) | таблица `users` в этой базе | `SELECT id, username, email, created_at FROM users;` |
+| Обращения/заявки (`orders`) | таблица `orders` в этой базе | `SELECT * FROM orders;` |
+| Каталог (`cars`) | таблица `cars` в этой базе | `SELECT id, brand, model, price FROM cars;` |
+
+Путь к базе зависит от способа запуска:
+
+- **локально** (`cd backend && python run.py`) — `backend/car_catalog.db`;
+- **Docker** (`docker compose up`) — `/data/car_catalog.db` на volume `car_catalog_data`
+  (не теряется при пересборке контейнера);
+- **Render** — `/tmp/car_catalog.db` (задано в `render.yaml`). Это важно:
+  на free-плане без диска файл **не переживает перезапуск** сервиса. Чтобы данные
+  сохранялись, подключите Render Disk и укажите `CAR_CATALOG_DB=/data/car_catalog.db`.
+
+Посмотреть содержимое базы прямо в терминале:
+
+```bash
+# локальный запуск
+sqlite3 backend/car_catalog.db "SELECT id, user_id, car_id, comment, status, created_at FROM orders;"
+
+# внутри Docker
+docker compose exec app python -c "import sqlite3;print(sqlite3.connect('/data/car_catalog.db').execute('SELECT * FROM orders').fetchall())"
+```
+
+Через браузер те же данные видны на `profile.html` (свои заявки) и в документации
+API `http://127.0.0.1:8000/docs`.
+
+**Почему сайт не работает на GitHub Pages.** GitHub Pages раздаёт только статические
+файлы — там нет Python-сервера и базы, поэтому запросы к `/api/...` не возвращают
+каталог, а регистрация/вход и заявки недоступны. Проект нужно открывать по адресу
+запущенного сервера (локально `http://127.0.0.1:8000` или адрес на Render), а в
+GitHub репозиторий выкладывается только как исходный код.
+
 ## Как проверить
 1. Открыть `http://127.0.0.1:8000/` — под заголовком появляется строка с курсом ЦБ,
    ниже 6 популярных моделей из базы.

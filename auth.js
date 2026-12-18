@@ -9,6 +9,29 @@
 // Общие помощники
 // ----------------------------------------------------------
 
+// Показ/сброс ошибки у поля формы.
+//
+// Раньше эти две функции жили только в script.js, а login.html и profile.html
+// script.js не подключают — форма падала с ReferenceError и «молчала».
+// Держим собственные версии: на страницах, где script.js есть, его одноимённые
+// функции уже были объявлены раньше (script.js грузится до auth.js), поэтому
+// повторное объявление через function — безопасное перекрытие.
+function showFieldError(input, message) {
+    if (!input) {
+        return;
+    }
+    const errorNode = document.querySelector('[data-error-for="' + input.id + '"]');
+    if (errorNode) {
+        errorNode.textContent = message;
+    }
+    input.classList.toggle('input-invalid', Boolean(message));
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+}
+
+function clearFieldError(input) {
+    showFieldError(input, '');
+}
+
 function showAuthMessage(node, text, isError) {
     if (!node) {
         return;

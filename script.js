@@ -723,10 +723,42 @@ function loadCarsFromServer() {
 }
 
 // ==========================================================
+// Сворачивание шапки на мобилке при прокрутке вниз
+// ==========================================================
+
+function initCollapsibleHeader() {
+    const header = document.querySelector('.site-header');
+    if (!header) {
+        return;
+    }
+
+    const MOBILE_QUERY = window.matchMedia('(max-width: 600px)');
+    const COLLAPSE_AFTER = 60; // px прокрутки, после которых шапка сворачивается
+
+    function updateHeader() {
+        // На десктопе шапка всегда в полном виде.
+        if (!MOBILE_QUERY.matches) {
+            header.classList.remove('site-header--collapsed');
+            return;
+        }
+        header.classList.toggle('site-header--collapsed', window.scrollY > COLLAPSE_AFTER);
+    }
+
+    // passive: обработчик не отменяет прокрутку, поэтому браузер не тормозит.
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    // При повороте экрана / изменении ширины пересчитываем состояние.
+    if (typeof MOBILE_QUERY.addEventListener === 'function') {
+        MOBILE_QUERY.addEventListener('change', updateHeader);
+    }
+    updateHeader();
+}
+
+// ==========================================================
 // Инициализация
 // ==========================================================
 
 document.addEventListener('DOMContentLoaded', function () {
+    initCollapsibleHeader();
     updateCompareCounter();
     initCompareButtons();
     initCatalogPage();

@@ -37,6 +37,7 @@ body {
     font-weight: bold;
     color: #e63946;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .nav-links {
@@ -180,6 +181,22 @@ h2 {
     .site-header {
         flex-direction: column;
         gap: 15px;
+        transition: padding 0.3s ease, gap 0.3s ease;
+    }
+
+    /* Шапка сворачивается при прокрутке вниз: остаётся только название.
+       Класс ставит script.js, когда window.scrollY больше порога. */
+    .site-header.site-header--collapsed {
+        padding: 8px 15px;
+        gap: 0;
+    }
+
+    .site-header.site-header--collapsed nav {
+        display: none;
+    }
+
+    .site-header.site-header--collapsed .logo {
+        font-size: 20px;
     }
 
     .nav-links {
@@ -299,6 +316,51 @@ h2 {
     color: #e63946;
     font-style: italic;
     font-weight: bold;
+}
+
+/* Соцсети: иконки кружками в один ряд */
+.social-links {
+    max-width: 1200px;
+    margin: 30px auto 0;
+    padding: 0 30px;
+}
+
+.social-links ul {
+    display: flex;
+    gap: 15px;
+    list-style: none;
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #222;
+    border: 1px solid #333;
+    color: #e0e0e0;
+    transition: transform 0.3s, background 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+.social-links a:hover {
+    transform: translateY(-3px);
+    background: #e63946;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(230, 57, 70, 0.4);
+}
+
+.social-links svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+@media (max-width: 600px) {
+    .social-links {
+        padding: 0 15px;
+    }
 }
 
 /* ================= АДАПТИВНОСТЬ ДЛЯ НОВЫХ СТРАНИЦ ================= */

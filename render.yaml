@@ -1,20 +1,5 @@
 # ==========================================================
 # Blueprint для хостинга Render (ПР 4).
-#
-# Что делает: собирает приложение по Dockerfile, выдаёт публичный
-# адрес вида https://car-catalog-XXXX.onrender.com с автоматическим
-# HTTPS-сертификатом и подключает постоянный диск на /data,
-# чтобы база SQLite переживала перезапуски.
-#
-# Как применить:
-#   1. Загрузить проект в репозиторий на GitHub.
-#   2. Render → New → Blueprint → выбрать репозиторий.
-#   3. Render создаст сервис и спросит значение CAR_CATALOG_SECRET
-#      (sync: false — секрет задаётся в панели, а не в файле).
-#   4. После сборки адрес приложения открывается по HTTPS.
-#
-# Альтернатива без blueprint: Web Service → Environment: Docker,
-# те же переменные окружения и диск на /data вручную.
 # ==========================================================
 
 services:
@@ -29,7 +14,7 @@ services:
       - key: CAR_CATALOG_ENV
         value: production
       - key: CAR_CATALOG_DB
-        value: /data/car_catalog.db
+        value: /tmp/car_catalog.db
       - key: CAR_CATALOG_CORS
         value: "*"
       - key: CAR_CATALOG_SEED_DEMO
@@ -37,7 +22,3 @@ services:
       # Секрет подписи токенов генерируется Render автоматически.
       - key: CAR_CATALOG_SECRET
         generateValue: true
-    disk:
-      name: car-catalog-data
-      mountPath: /data
-      sizeGB: 1

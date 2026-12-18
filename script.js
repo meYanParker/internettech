@@ -349,7 +349,13 @@ function initCarPage() {
         return;
     }
 
-    // Пока каталог не загружен с сервера, показываем статус загрузки.
+    // Каталог ещё не пришёл с сервера (cars пуст) — НЕЛЬЗЯ затирать разметку,
+    // иначе форма заявки и кнопки исчезнут до загрузки данных. Просто ждём,
+    // повторный вызов придёт из loadCarsFromServer().
+    if (cars.length === 0) {
+        return;
+    }
+
     const car = findCarById(getCarIdFromUrl());
 
     if (!car) {
@@ -378,6 +384,12 @@ const COMPARE_ROWS = [
 function renderCompareTable() {
     const wrapper = document.getElementById('compare-wrapper');
     if (!wrapper) {
+        return;
+    }
+
+    // Каталог ещё не загружен — ждём повторного вызова из loadCarsFromServer(),
+    // иначе findCarById() не находит ни одной машины и таблица «пустая».
+    if (cars.length === 0) {
         return;
     }
 
@@ -606,7 +618,12 @@ function showCarsError(message) {
 }
 
 function loadCarsFromServer() {
-    const hasCarList = document.getElementById('popular-cars') || document.getElementById('catalog-grid');
+    // Каталог нужен всем страницам: популярное, каталог, страница авто,
+    // сравнение — данные везде одни и те же.
+    const hasCarList = document.getElementById('popular-cars') ||
+        document.getElementById('catalog-grid') ||
+        document.getElementById('car-details') ||
+        document.getElementById('compare-wrapper');
     if (!hasCarList) {
         return;
     }
@@ -634,7 +651,8 @@ function loadCarsFromServer() {
 document.addEventListener('DOMContentLoaded', function () {
     updateCompareCounter();
     initCatalogPage();
-    initCarPage();
+    // initCarPage() и renderCompareTable() вызываются только после загрузки каталога
+    // (см. loadCarsFromServer), иначе они затирали разметку/показывали «пусто».
     initComparePage();
     initContactForm();
     loadCarsFromServer();

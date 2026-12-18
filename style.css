@@ -5,6 +5,13 @@
     box-sizing: border-box;
 }
 
+/* Атрибут hidden обязан скрывать элемент, даже если у него задан display
+   (например, .nav-links li или .car-grid). Без этого правила ссылка «Вход»
+   в шапке оставалась невидимой, а скрытые формы — видимыми. */
+[hidden] {
+    display: none !important;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #1a1a1a; /* Темный фон */

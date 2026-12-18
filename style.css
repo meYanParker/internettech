@@ -208,13 +208,20 @@ h2 {
         padding: 8px 15px 14px;
         background-color: #111;
         border-bottom: 2px solid #e63946;
-        transition: opacity 0.25s ease, transform 0.25s ease;
+        transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
     .site-header.site-header--collapsed nav {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(-8px);
         pointer-events: none;
+    }
+
+    /* Меню — оверлей вне потока, поэтому <main> начинался бы прямо под
+       строкой шапки и перекрывался меню (заголовок «обрезался сверху»).
+       Резервируем место под меню: высота меню (~68px) + отступ. */
+    main {
+        padding: 84px 15px 15px;
     }
 
     .nav-links {
@@ -229,10 +236,6 @@ h2 {
     .nav-links a,
     .link-button {
         font-size: 14px;
-    }
-
-    main {
-        padding: 15px;
     }
 }
 /* ================= СТРАНИЦА МАШИНЫ ================= */

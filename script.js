@@ -733,19 +733,50 @@ function initCollapsibleHeader() {
     }
 
     const MOBILE_QUERY = window.matchMedia('(max-width: 600px)');
-    const COLLAPSE_AFTER = 60; // px прокрутки, после которых шапка сворачивается
+    // Разные пороги на сворачивание и разворачивание (гистерезис).
+    // Если порог один, шапка на медленной прокрутке дёргается туда-обратно
+    // на каждом пикселе возле границы.
+    const COLLAPSE_AFTER = 80;
+    const EXPAND_BEFORE = 40;
+
+    let isCollapsed = false;
+    let ticking = false;
 
     function updateHeader() {
+        ticking = false;
+
         // На десктопе шапка всегда в полном виде.
         if (!MOBILE_QUERY.matches) {
+            isCollapsed = false;
             header.classList.remove('site-header--collapsed');
             return;
         }
-        header.classList.toggle('site-header--collapsed', window.scrollY > COLLAPSE_AFTER);
+
+        const offset = window.scrollY;
+
+        if (!isCollapsed && offset > COLLAPSE_AFTER) {
+            isCollapsed = true;
+        } else if (isCollapsed && offset < EXPAND_BEFORE) {
+            isCollapsed = false;
+        } else {
+            // Между порогами состояние не меняем — именно это убирает мигание.
+            return;
+        }
+
+        header.classList.toggle('site-header--collapsed', isCollapsed);
+    }
+
+    // Тяжёлую работу (чтение scrollY + DOM) делаем не чаще одного кадра.
+    function onScroll() {
+        if (ticking) {
+            return;
+        }
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
     }
 
     // passive: обработчик не отменяет прокрутку, поэтому браузер не тормозит.
-    window.addEventListener('scroll', updateHeader, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     // При повороте экрана / изменении ширины пересчитываем состояние.
     if (typeof MOBILE_QUERY.addEventListener === 'function') {
         MOBILE_QUERY.addEventListener('change', updateHeader);

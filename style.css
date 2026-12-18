@@ -178,61 +178,57 @@ h2 {
 
 /* ================= АДАПТИВНОСТЬ (для телефонов 360px) ================= */
 @media (max-width: 600px) {
-    /* Шапка на мобилке — ОДНА строка постоянной высоты: логотип слева, меню
-       справа. Высота НЕ меняется при сворачивании — иначе контент сдвигается,
-       браузер корректирует scrollY (scroll anchoring), обработчик снова читает
-       изменённый scrollY и переключает класс по кругу — именно из-за этого
-       шапка «дёргалась» даже с гистерезисом. Меню прячем/показываем только
-       внутренними свойствами (width/opacity/transform), не влияя на высоту. */
+    /* Шапка НЕ меняет свою высоту в потоке документа: свёрнутое и
+       развёрнутое состояние занимают одинаковое место. Иначе при
+       сворачивании контент подтягивается вверх, браузер корректирует
+       scrollY (scroll anchoring), обработчик читает уже изменённый
+       scrollY и снова переключает класс — отсюда дёрганье на медленном
+       свайпе. Меню живёт «оверлеем» (position: absolute) под строкой
+       шапки, поэтому его анимация раскладку не двигает. */
     .site-header {
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        height: 60px;
+        height: 56px;
         padding: 0 15px;
-        overflow: hidden; /* содержимое не вылезает при сворачивании */
-        transition: padding 0.3s ease;
+        overflow: visible;
+        transition: box-shadow 0.3s ease;
     }
 
     .logo {
-        flex: 0 0 auto;
         font-size: 20px;
     }
 
-    /* Меню внутри строки: ширина/прозрачность/сдвиг анимируются, высота не участвует. */
+    /* Оверлей-меню: абсолютно позиционировано, не влияет на размер шапки. */
     .site-header nav {
-        flex: 1 1 auto;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        min-width: 0;
-        overflow: hidden;
-        opacity: 1;
-        transform: translateX(0);
-        transition: opacity 0.25s ease, transform 0.3s ease;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 8px 15px 14px;
+        background-color: #111;
+        border-bottom: 2px solid #e63946;
+        transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    /* Свёрнутое состояние: меню уходит, логотип остаётся. */
     .site-header.site-header--collapsed nav {
         opacity: 0;
-        transform: translateX(12px);
+        transform: translateY(-6px);
         pointer-events: none;
     }
 
-    /* Пять ссылок должны уместиться в одну строку на 360px, иначе
-       overflow: hidden обрежет пункты меню. */
     .nav-links {
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 10px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 18px;
         margin: 0;
         padding: 0;
     }
 
-    .nav-links a {
-        font-size: 13px;
-        white-space: nowrap;
+    .nav-links a,
+    .link-button {
+        font-size: 14px;
     }
 
     main {

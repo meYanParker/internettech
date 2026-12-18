@@ -736,15 +736,12 @@ function initCollapsibleHeader() {
     // Разные пороги на сворачивание и разворачивание (гистерезис).
     // Если порог один, шапка на медленной прокрутке дёргается туда-обратно
     // на каждом пикселе возле границы.
-    const COLLAPSE_AFTER = 80;
-    const EXPAND_BEFORE = 40;
+    const COLLAPSE_AFTER = 120;
+    const EXPAND_BEFORE = 60;
 
     let isCollapsed = false;
-    let ticking = false;
 
     function updateHeader() {
-        ticking = false;
-
         // На десктопе шапка всегда в полном виде.
         if (!MOBILE_QUERY.matches) {
             if (isCollapsed) {
@@ -754,30 +751,23 @@ function initCollapsibleHeader() {
             return;
         }
 
-        // Реальное смещение прокрутки: scrollY не «прыгает» от смены класса,
-        // потому что высота шапки в CSS фиксирована (см. style.css).
+        // Высота шапки в CSS постоянна, меню — оверлей, поэтому scrollY
+        // от смены класса не «прыгает» и обратной связи не возникает.
         const offset = window.scrollY;
-        let next = isCollapsed;
 
         if (!isCollapsed && offset > COLLAPSE_AFTER) {
-            next = true;
+            isCollapsed = true;
+            header.classList.add('site-header--collapsed');
         } else if (isCollapsed && offset < EXPAND_BEFORE) {
-            next = false;
-        }
-
-        // Класс трогаем только при реальной смене состояния.
-        if (next !== isCollapsed) {
-            isCollapsed = next;
-            header.classList.toggle('site-header--collapsed', isCollapsed);
+            isCollapsed = false;
+            header.classList.remove('site-header--collapsed');
         }
     }
 
     // Тяжёлую работу (чтение scrollY + DOM) делаем не чаще одного кадра.
+    // rAF сам по себе сглаживает частоту вызовов и привязывает их к
+    // отрисовке, поэтому заметных рывков при медленном свайпе нет.
     function onScroll() {
-        if (ticking) {
-            return;
-        }
-        ticking = true;
         window.requestAnimationFrame(updateHeader);
     }
 

@@ -18,6 +18,7 @@
 поэтому frontend обращается к API по относительному пути ``/api``.
 """
 
+import os
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
@@ -192,4 +193,35 @@ def my_orders(current_user=Depends(get_current_user)):
 # Статика проекта (в конце — чтобы не перекрыть /api)
 # ----------------------------------------------------------
 
-app.mount("/", StaticFiles(directory=str(PROJECT_DIR), html=True), name="static")
+class CacheControlStaticFiles(StaticFiles):
+    """
+    Статика с явными заголовками кеша.
+
+    Без них браузер после деплоя может долго держать старые JS/CSS
+    (интерфейс работает по устаревшему коду). Правило простое:
+      * HTML — не кешировать, всегда проверять свежесть (no-store);
+      * JS/CSS — кешировать ненадолго и обязательно проверять (must-revalidate);
+      * остальное (картинки) — обычное поведение StaticFiles.
+    """
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        # Сигнатура как в starlette 0.49: путь приходит первым аргументом.
+        response = super().file_response(full_path, stat_result, scope, status_code)
+
+        # Заголовки выставляем только для успешного ответа с файлом:
+        # у 304 (NotModifiedResponse) их уже не нужно переписывать.
+        if status_code == 200:
+            suffix = os.path.splitext(str(full_path))[1].lower()
+            if suffix in (".html", ".htm"):
+                response.headers["Cache-Control"] = "no-store, must-revalidate"
+            elif suffix in (".js", ".css"):
+                response.headers["Cache-Control"] = "public, max-age=300, must-revalidate"
+
+        return response
+
+
+app.mount(
+    "/",
+    CacheControlStaticFiles(directory=str(PROJECT_DIR), html=True),
+    name="static",
+)

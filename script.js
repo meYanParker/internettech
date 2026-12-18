@@ -45,18 +45,8 @@ function updateCompareCounter() {
     });
 }
 
-function showFieldError(input, message) {
-    const errorNode = document.querySelector('[data-error-for="' + input.id + '"]');
-    if (errorNode) {
-        errorNode.textContent = message;
-    }
-    input.classList.toggle('input-invalid', Boolean(message));
-    input.setAttribute('aria-invalid', message ? 'true' : 'false');
-}
-
-function clearFieldError(input) {
-    showFieldError(input, '');
-}
+// showFieldError/clearFieldError объявлены в auth.js — единственный источник
+// истины для всех страниц. script.js всегда подключается после auth.js.
 
 
 // ==========================================================

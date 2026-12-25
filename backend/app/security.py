@@ -27,18 +27,29 @@ password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def hash_password(password: str) -> str:
     """Возвращает хеш пароля для сохранения в БД."""
-    prepared = password.encode("utf-8")[:PASSWORD_HASH_MAX_BYTES]
-    return password_context.hash(prepared)
+    # pravka
+    if len(password.encode("utf-8")) > PASSWORD_HASH_MAX_BYTES:  # pravka
+        raise ValueError(  # pravka
+            f"Пароль не должен превышать {PASSWORD_HASH_MAX_BYTES} байт в UTF-8"  # pravka
+        )  # pravka
+    return password_context.hash(password)  # pravka
 
 
 def verify_password(password: str, password_hash: str) -> bool:
     """Проверяет пароль против сохранённого хеша."""
-    prepared = password.encode("utf-8")[:PASSWORD_HASH_MAX_BYTES]
+    # pravka
+    if len(password.encode("utf-8")) > PASSWORD_HASH_MAX_BYTES:  # pravka
+        return False  # pravka
     try:
-        return password_context.verify(prepared, password_hash)
+        return password_context.verify(password, password_hash)  # pravka
     except ValueError:
         # Хеш в БД повреждён или создан несовместимым алгоритмом.
         return False
+
+
+def hash_token(token: str) -> str:  # pravka
+    """Возвращает SHA-256 хеш токена для хранения в списке отозванных."""  # pravka
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()  # pravka
 
 
 def _sign(payload: str) -> str:

@@ -31,6 +31,7 @@ from .config import CORS_ORIGINS, PROJECT_DIR, SEED_DEMO_USER
 from .schemas import (
     AuthResponse,
     Car,
+    ContactMessageRequest,  # pravka
     LoginRequest,
     OrderCreateRequest,
     OrderOut,
@@ -38,7 +39,13 @@ from .schemas import (
     RegisterRequest,
     UserPublic,
 )
-from .security import create_token, hash_password, read_token, verify_password
+from .security import (  # pravka
+    create_token,  # pravka
+    hash_password,  # pravka
+    hash_token,  # pravka
+    read_token,  # pravka
+    verify_password,  # pravka
+)  # pravka
 
 
 @asynccontextmanager
@@ -77,6 +84,12 @@ def get_current_user(authorization: Optional[str] = Header(default=None)):
         raise HTTPException(status_code=401, detail="Требуется вход в аккаунт")
 
     token = authorization[len("Bearer "):].strip()
+    # pravka: токен мог быть отозван при выходе из аккаунта
+    if db.is_token_revoked(hash_token(token)):  # pravka
+        raise HTTPException(  # pravka
+            status_code=401,  # pravka
+            detail="Сессия завершена, войдите снова",  # pravka
+        )  # pravka
     user_id = read_token(token)
     if user_id is None:
         raise HTTPException(status_code=401, detail="Сессия истекла, войдите снова")
@@ -165,6 +178,16 @@ def login(payload: LoginRequest):
     return {"token": create_token(user["id"]), "user": user}
 
 
+@app.post("/api/logout")  # pravka
+def logout(authorization: Optional[str] = Header(default=None)):  # pravka
+    """Выход: токен из заголовка попадает в список отозванных."""  # pravka
+    if not authorization or not authorization.startswith("Bearer "):  # pravka
+        raise HTTPException(status_code=401, detail="Требуется вход в аккаунт")  # pravka
+    token = authorization[len("Bearer "):].strip()  # pravka
+    db.revoke_token(hash_token(token))  # pravka
+    return {"status": "ok"}  # pravka
+
+
 @app.get("/api/me", response_model=UserPublic)
 def me(current_user=Depends(get_current_user)):
     """Профиль текущего пользователя — недоступен без токена."""
@@ -180,13 +203,47 @@ def create_order(payload: OrderCreateRequest, current_user=Depends(get_current_u
     """Создаёт заявку на автомобиль от имени текущего пользователя."""
     if db.get_car(payload.car_id) is None:
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
+    # pravka: одну машину нельзя заказать дважды, пока открыта прежняя заявка
+    if db.has_open_order(current_user["id"], payload.car_id):  # pravka
+        raise HTTPException(  # pravka
+            status_code=409,  # pravka
+            detail="У вас уже есть открытая заявка на этот автомобиль",  # pravka
+        )  # pravka
     return db.create_order(current_user["id"], payload.car_id, payload.comment)
+
+
+# pravka: отмена своей открытой заявки
+@app.post("/api/orders/{order_id}/cancel", response_model=OrderOut)  # pravka
+def cancel_order(order_id: int, current_user=Depends(get_current_user)):  # pravka
+    """Отменяет свою заявку в статусе 'new'; чужие и закрытые — 404."""  # pravka
+    order = db.cancel_order_for_user(order_id, current_user["id"])  # pravka
+    if order is None:  # pravka
+        raise HTTPException(  # pravka
+            status_code=404,  # pravka
+            detail="Заявка не найдена или уже закрыта",  # pravka
+        )  # pravka
+    return order  # pravka
 
 
 @app.get("/api/orders/my", response_model=OrdersResponse)
 def my_orders(current_user=Depends(get_current_user)):
     """Только заявки текущего пользователя: чужие запросом не достать."""
     return {"orders": db.list_orders_for_user(current_user["id"])}
+
+
+# ----------------------------------------------------------
+# Форма обратной связи
+# ----------------------------------------------------------
+
+@app.post("/api/contacts", status_code=201)  # pravka
+def create_contact(payload: ContactMessageRequest):  # pravka
+    """Сохраняет сообщение из формы контактов в БД."""  # pravka
+    saved = db.create_contact_message(  # pravka
+        payload.name.strip(),  # pravka
+        payload.phone.strip(),  # pravka
+        payload.message.strip(),  # pravka
+    )  # pravka
+    return {"status": "ok", "id": saved["id"]}  # pravka
 
 
 # ----------------------------------------------------------
@@ -203,6 +260,45 @@ class CacheControlStaticFiles(StaticFiles):
       * JS/CSS — кешировать ненадолго и обязательно проверять (must-revalidate);
       * остальное (картинки) — обычное поведение StaticFiles.
     """
+
+    # pravka: отдаём только фронтенд-файлы, всё остальное — 404
+    ALLOWED_ROOT_SUFFIXES = (".html", ".htm", ".css", ".js")  # pravka
+    ALLOWED_IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".ico")  # pravka
+
+    def _is_allowed_path(self, path):  # pravka
+        """Разрешает только index.html/страницы, css/js в корне и images/*."""  # pravka
+        if not path:  # pravka
+            return True  # pravka
+        path = path.replace("\\", "/")  # pravka
+        if path.startswith("/"):  # pravka
+            path = path.lstrip("/")  # pravka
+        if path.startswith("./"):  # pravka
+            path = path[2:]  # pravka
+
+        parts = [part for part in path.split("/") if part and part != "."]  # pravka
+        # pravka: "." и "./" — это корень, html=True сам отдаст index.html
+        if not parts:  # pravka
+            return True  # pravka
+        if ".." in parts:  # pravka
+            return False  # pravka
+
+        file_name = parts[-1]  # pravka
+        suffix = os.path.splitext(file_name)[1].lower()  # pravka
+
+        if len(parts) == 1:  # pravka
+            return suffix in self.ALLOWED_ROOT_SUFFIXES  # pravka
+
+        # pravka: images/... — только изображения, без вложенных подпапок
+        if len(parts) == 2 and parts[0] == "images":  # pravka
+            return suffix in self.ALLOWED_IMAGE_SUFFIXES  # pravka
+
+        return False  # pravka
+
+    def get_response(self, path, scope):  # pravka
+        """Блокирует исходники, backend, БД и прочие служебные файлы."""  # pravka
+        if not self._is_allowed_path(path):  # pravka
+            raise HTTPException(status_code=404)  # pravka
+        return super().get_response(path, scope)  # pravka
 
     def file_response(self, full_path, stat_result, scope, status_code=200):
         # Сигнатура как в starlette 0.49: путь приходит первым аргументом.

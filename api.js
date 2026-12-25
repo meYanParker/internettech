@@ -132,3 +132,21 @@ function createOrder(carId, comment) {
         body: { car_id: carId, comment: comment || '' }
     });
 }
+
+// pravka: отмена своей открытой заявки
+function cancelOrder(orderId) { // pravka
+    return apiRequest('/orders/' + orderId + '/cancel', { method: 'POST' }); // pravka
+} // pravka
+
+// pravka: выход — сервер помечает текущий токен отозванным
+function logoutUser() { // pravka
+    return apiRequest('/logout', { method: 'POST' }); // pravka
+} // pravka
+
+// pravka: отправка сообщения из формы контактов на сервер
+function sendContactMessage(name, phone, message) { // pravka
+    return apiRequest('/contacts', { // pravka
+        method: 'POST', // pravka
+        body: { name: name, phone: phone, message: message } // pravka
+    }); // pravka
+} // pravka

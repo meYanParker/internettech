@@ -1,6 +1,7 @@
 // пр 2
 
 const COMPARE_KEY = 'chetskiy-drom-compare';
+const MAX_COMPARE_ITEMS = 3; // pravka
 const CBR_URL = 'https://www.cbr-xml-daily.ru/daily_json.js';
 
 // ПР 3: каталог больше не берётся из data.js — его отдаёт собственный сервер.
@@ -120,9 +121,14 @@ function toggleCompare(id) {
     const index = ids.indexOf(carId);
 
     if (index === -1) {
+        // pravka: не больше MAX_COMPARE_ITEMS автомобилей в сравнении
+        if (ids.length >= MAX_COMPARE_ITEMS) { // pravka
+            alert('В сравнение можно добавить максимум 3 автомобиля.'); // pravka
+            return; // pravka
+        } // pravka
         ids.push(carId);
     } else {
-        ids.splice(index, 1);
+        ids.splice(index, 1); // pravka
     }
 
     saveCompareIds(ids);
@@ -167,7 +173,19 @@ function renderPopularCars() {
     if (!container) {
         return;
     }
-    renderCarCards(container, cars.slice(0, 6));
+    // pravka: популярные модели берём по признаку is_popular, а не по первым 6
+    const popularCars = cars.filter(function (car) { // pravka
+        return Boolean(car.is_popular); // pravka
+    }); // pravka
+    if (popularCars.length === 0) { // pravka
+        container.innerHTML = ''; // pravka
+        const empty = document.createElement('p'); // pravka
+        empty.className = 'catalog-empty'; // pravka
+        empty.textContent = 'Популярные модели пока не отмечены.'; // pravka
+        container.appendChild(empty); // pravka
+        return; // pravka
+    } // pravka
+    renderCarCards(container, popularCars); // pravka
 }
 
 // ==========================================================
@@ -194,6 +212,17 @@ function readCatalogFilters(form) {
 }
 
 function filterCars(cars, filters) {
+    // pravka: проверяем, что минимум не больше максимума — диапазон задан неверно
+    if (filters.priceMin !== null && filters.priceMin !== undefined && // pravka
+        filters.priceMax !== null && filters.priceMax !== undefined && // pravka
+        filters.priceMin > filters.priceMax) { // pravka
+        return null; // pravka
+    } // pravka
+    if (filters.yearMin !== null && filters.yearMin !== undefined && // pravka
+        filters.yearMax !== null && filters.yearMax !== undefined && // pravka
+        filters.yearMin > filters.yearMax) { // pravka
+        return null; // pravka
+    } // pravka
     return cars.filter(function (car) {
         if (filters.brand && car.brand.toLowerCase().indexOf(filters.brand.toLowerCase()) === -1) {
             return false;
@@ -248,7 +277,16 @@ function renderCatalogGrid() {
     }
 
     const sortSelect = document.getElementById('catalog-sort');
-    const filtered = sortCars(filterCars(cars, readCatalogFilters(form)), sortSelect ? sortSelect.value : '');
+    const filteredCars = filterCars(cars, readCatalogFilters(form)); // pravka
+    if (filteredCars === null) { // pravka
+        // pravka: некорректный диапазон — не сортируем, а честно сообщаем об ошибке
+        grid.innerHTML = '<p class="catalog-empty">Проверьте диапазон: минимум не может быть больше максимума.</p>'; // pravka
+        if (counter) { // pravka
+            counter.textContent = 'Найдено: 0 из ' + cars.length; // pravka
+        } // pravka
+        return; // pravka
+    } // pravka
+    const filtered = sortCars(filteredCars, sortSelect ? sortSelect.value : ''); // pravka
     renderCarCards(grid, filtered);
 
     if (counter) {
@@ -381,10 +419,29 @@ function fillCarPage(car) {
     }
 }
 
+// pravka: строгий разбор id из строки query-параметров. Возвращает число или null.
+function carIdFromSearch(search) { // pravka
+    const raw = new URLSearchParams(search).get('id'); // pravka
+    if (raw === null) { // pravka
+        return null; // pravka
+    } // pravka
+    const trimmed = raw.trim(); // pravka
+    if (trimmed === '') { // pravka
+        return null; // pravka
+    } // pravka
+    if (!/^\d+$/.test(trimmed)) { // pravka
+        return null; // pravka
+    } // pravka
+    const num = Number(trimmed); // pravka
+    if (!Number.isSafeInteger(num) || num <= 0) { // pravka
+        return null; // pravka
+    } // pravka
+    return num; // pravka
+} // pravka
+
 // Id автомобиля из адресной строки (?id=N).
 function getCarIdFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('id') || '1';
+    return carIdFromSearch(window.location.search); // pravka
 }
 
 // Заполняет скрытое поле формы заявки текущим автомобилем.
@@ -408,11 +465,17 @@ function initCarPage() {
         return;
     }
 
-    const car = findCarById(getCarIdFromUrl());
+    const carId = getCarIdFromUrl(); // pravka
+    const car = carId ? findCarById(carId) : null; // pravka
 
     if (!car) {
-        // Каталог загрузился, но такого id в нём нет (например, ссылка устарела).
-        container.innerHTML = '<p class="catalog-empty">Автомобиль не найден. <a href="catalog.html">Вернуться в каталог</a>.</p>';
+        // Каталог загрузился, но id нет в адресе или такого id в нём нет.
+        document.title = 'Четкий Дром - Автомобиль не найден'; // pravka
+        container.innerHTML = '<p class="catalog-empty">Автомобиль не найден. <a href="catalog.html">Вернуться в каталог</a>.</p>'; // pravka
+        const specsSection = document.querySelector('.specs'); // pravka
+        if (specsSection) { // pravka
+            specsSection.hidden = true; // pravka
+        } // pravka
         return;
     }
 
@@ -596,12 +659,30 @@ function initContactForm() {
             return;
         }
 
-        if (statusNode) {
-            statusNode.textContent = 'Спасибо, ' + form.elements.name.value.trim() + '! Сообщение принято, мы перезвоним.';
-            statusNode.className = 'form-message form-message-success';
-        }
+        var nameValue = form.elements.name.value.trim(); // pravka
+        var phoneValue = form.elements.phone.value.trim(); // pravka
+        var messageValue = form.elements.message.value.trim(); // pravka
 
-        form.reset();
+        if (statusNode) { // pravka
+            statusNode.textContent = 'Отправляем сообщение…'; // pravka
+            statusNode.className = 'form-message'; // pravka
+        } // pravka
+
+        // pravka: сообщение сохраняется на сервере, а не только «принимается» локально
+        sendContactMessage(nameValue, phoneValue, messageValue) // pravka
+            .then(function () { // pravka
+                if (statusNode) { // pravka
+                    statusNode.textContent = 'Спасибо, ' + nameValue + '! Сообщение отправлено, мы перезвоним.'; // pravka
+                    statusNode.className = 'form-message form-message-success'; // pravka
+                } // pravka
+                form.reset(); // pravka
+            }) // pravka
+            .catch(function (error) { // pravka
+                if (statusNode) { // pravka
+                    statusNode.textContent = error.message; // pravka
+                    statusNode.className = 'form-message form-message-error'; // pravka
+                } // pravka
+            }); // pravka
     });
 }
 

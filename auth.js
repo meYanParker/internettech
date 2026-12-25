@@ -53,9 +53,13 @@ function renderAuthNav() {
     container.innerHTML = '';
 
     if (user) {
-        const profileLink = document.createElement('li');
-        profileLink.innerHTML = '<a href="profile.html">' + user.username + '</a>';
-        container.appendChild(profileLink);
+        const profileLink = document.createElement('li'); // pravka
+        const profileAnchor = document.createElement('a'); // pravka
+        profileAnchor.href = 'profile.html'; // pravka
+        // pravka: имя пользователя только через textContent — защита от XSS
+        profileAnchor.textContent = user.username; // pravka
+        profileLink.appendChild(profileAnchor); // pravka
+        container.appendChild(profileLink); // pravka
 
         const logoutItem = document.createElement('li');
         const logoutButton = document.createElement('button');
@@ -63,8 +67,11 @@ function renderAuthNav() {
         logoutButton.className = 'link-button';
         logoutButton.textContent = 'Выйти';
         logoutButton.addEventListener('click', function () {
-            clearSession();
-            window.location.href = 'index.html';
+            // pravka: сначала отзываем токен на сервере, потом чистим сессию
+            logoutUser().catch(function () {}).finally(function () { // pravka
+                clearSession(); // pravka
+                window.location.href = 'index.html'; // pravka
+            }); // pravka
         });
         logoutItem.appendChild(logoutButton);
         container.appendChild(logoutItem);
@@ -146,6 +153,10 @@ function validateRegisterForm(form) {
     if (password.value.length < 6) {
         showFieldError(password, 'Пароль не короче 6 символов');
         isValid = false;
+    } else if (new TextEncoder().encode(password.value).length > 72) { // pravka
+        // pravka: bcrypt ограничен 72 байтами; для кириллицы важно считать байты, а не символы
+        showFieldError(password, 'Пароль не должен превышать 72 байта (UTF-8)'); // pravka
+        isValid = false; // pravka
     } else {
         clearFieldError(password);
     }
@@ -186,7 +197,11 @@ function initLoginPage() {
 
         showAuthMessage(statusNode, 'Проверяем данные…', false);
 
-        loginUser(loginForm.elements.username.value.trim(), loginForm.elements.password.value)
+        // pravka: логин/email отправляем без пробелов и в нижнем регистре
+        loginUser( // pravka
+            loginForm.elements.username.value.trim().toLowerCase(), // pravka
+            loginForm.elements.password.value // pravka
+        ) // pravka
             .then(function (data) {
                 saveSession(data.token, data.user);
                 window.location.href = 'profile.html';
@@ -206,8 +221,8 @@ function initLoginPage() {
         showAuthMessage(statusNode, 'Создаём аккаунт…', false);
 
         registerUser(
-            registerForm.elements.username.value.trim(),
-            registerForm.elements.email.value.trim(),
+            registerForm.elements.username.value.trim().toLowerCase(), // pravka
+            registerForm.elements.email.value.trim().toLowerCase(), // pravka
             registerForm.elements.password.value
         )
             .then(function (data) {
@@ -249,20 +264,66 @@ function renderOrders(orders) {
         '<th scope="col">Комментарий</th>' +
         '<th scope="col">Статус</th>' +
         '<th scope="col">Дата</th>' +
+        '<th scope="col">Действие</th>' + // pravka: колонка с кнопкой отмены
         '</tr></thead>';
 
     const body = document.createElement('tbody');
     orders.forEach(function (order) {
-        const row = document.createElement('tr');
-        const car = order.car || {};
-        row.innerHTML =
-            '<td><a href="car.html?id=' + order.car_id + '">' +
-            (car.brand || '') + ' ' + (car.model || '') + '</a></td>' +
-            '<td>' + formatPrice(car.price || 0) + '</td>' +
-            '<td>' + (order.comment || '—') + '</td>' +
-            '<td>' + order.status + '</td>' +
-            '<td>' + order.created_at + '</td>';
-        body.appendChild(row);
+        const row = document.createElement('tr'); // pravka
+        const car = order.car || {}; // pravka
+        // pravka: ячейки собираются через createElement + textContent (защита от XSS)
+        const carCell = document.createElement('td'); // pravka
+        const carLink = document.createElement('a'); // pravka
+        carLink.href = 'car.html?id=' + order.car_id; // pravka
+        carLink.textContent = (car.brand || '') + ' ' + (car.model || ''); // pravka
+        carCell.appendChild(carLink); // pravka
+        row.appendChild(carCell); // pravka
+
+        const priceCell = document.createElement('td'); // pravka
+        priceCell.textContent = formatPrice(car.price || 0); // pravka
+        row.appendChild(priceCell); // pravka
+
+        const commentCell = document.createElement('td'); // pravka
+        commentCell.textContent = order.comment || '—'; // pravka
+        row.appendChild(commentCell); // pravka
+
+        const statusCell = document.createElement('td'); // pravka
+        statusCell.textContent = order.status; // pravka
+        row.appendChild(statusCell); // pravka
+
+        const dateCell = document.createElement('td'); // pravka
+        dateCell.textContent = order.created_at; // pravka
+        row.appendChild(dateCell); // pravka
+
+        // pravka: отменить можно только открытую заявку (status === 'new')
+        const actionCell = document.createElement('td'); // pravka
+        if (order.status === 'new') { // pravka
+            const cancelButton = document.createElement('button'); // pravka
+            cancelButton.type = 'button'; // pravka
+            cancelButton.className = 'btn btn-outline'; // pravka
+            cancelButton.textContent = 'Отменить'; // pravka
+            cancelButton.addEventListener('click', function () { // pravka
+                cancelButton.disabled = true; // pravka
+                cancelOrder(order.id) // pravka
+                    .then(function () { // pravka
+                        // pravka: после отмены перечитываем список заявок с сервера
+                        return fetchMyOrders(); // pravka
+                    }) // pravka
+                    .then(function (data) { // pravka
+                        renderOrders(data.orders); // pravka
+                    }) // pravka
+                    .catch(function (error) { // pravka
+                        cancelButton.disabled = false; // pravka
+                        window.alert(error.message); // pravka
+                    }); // pravka
+            }); // pravka
+            actionCell.appendChild(cancelButton); // pravka
+        } else { // pravka
+            actionCell.textContent = '—'; // pravka
+        } // pravka
+        row.appendChild(actionCell); // pravka
+
+        body.appendChild(row); // pravka
     });
 
     table.appendChild(body);
